@@ -45,6 +45,7 @@ class EcobeeAccount(PollingDevice):
         super().__init__(device_config, poll_interval=POLL_INTERVAL, **kwargs)
         self._device_config = device_config
         self._client: EcobeeClient | None = None
+        self._lifecycle_lock = asyncio.Lock()
         self._state: str = STATE_UNAVAILABLE
         self._last_active_mode: dict[str, str] = {}
         self._mode_before_aux: dict[str, str] = {}
@@ -89,6 +90,10 @@ class EcobeeAccount(PollingDevice):
         if cfg.auth_mode == AUTH_API_KEY:
             return EcobeeClient(api_key=cfg.api_key, refresh_token=cfg.refresh_token)
         return EcobeeClient(username=cfg.username, password=cfg.password, refresh_token=cfg.refresh_token)
+
+    async def connect(self) -> bool:
+        async with self._lifecycle_lock:
+            return await super().connect()
 
     async def establish_connection(self) -> EcobeeClient:
         self._client = self._new_client()
@@ -156,9 +161,10 @@ class EcobeeAccount(PollingDevice):
             self.update_config(refresh_token=token)
 
     async def disconnect(self) -> None:
-        self._client = None
-        self._state = STATE_UNAVAILABLE
-        await super().disconnect()
+        async with self._lifecycle_lock:
+            self._client = None
+            self._state = STATE_UNAVAILABLE
+            await super().disconnect()
 
     # -- command plumbing ----------------------------------------------
     def _require(self, thermostat_id: str) -> dict:

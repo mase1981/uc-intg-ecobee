@@ -1,6 +1,6 @@
 {
   "driver_id": "ecobee",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "min_core_api": "0.22.0",
   "name": {
     "en": "ecobee Thermostats"
@@ -15,7 +15,7 @@
     "url": "https://github.com/mase1981"
   },
   "home_page": "https://github.com/mase1981/uc-intg-ecobee",
-  "release_date": "2026-10-01",
+  "release_date": "2026-12-01",
   "setup_data_schema": {
     "title": {
       "en": "ecobee Setup"

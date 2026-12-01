@@ -105,6 +105,7 @@ For each thermostat the integration creates:
 | **Climate** (`<thermostat>`) | Mode, target temperature / range, fan. |
 | **Remote** (`<thermostat> Remote`) | Simple commands and button mapping for Activities. |
 | **Selects** | Comfort Setting, Fan Mode, Fan Min On Time, Humidifier Mode*, Target Humidity*. |
+| **Numbers** | Fan Min On Time and Target Humidity* as sliders (requires Remote firmware 2.14.0 or newer). |
 | **Switches** | Aux Heat Only*, Ventilator 20m Timer*. |
 | **Sensors** | Temperature, Humidity, Activity, HVAC Mode, Comfort Setting, Outdoor Temperature/Humidity, Weather, Model, Occupancy, room sensor Temperature/Occupancy, CO2/VOC/Air Quality*. |
 

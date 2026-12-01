@@ -1,5 +1,6 @@
 """ecobee remote entity - thermostat control as simple commands for activities."""
 
+import asyncio
 import logging
 from typing import Any
 
@@ -106,8 +107,20 @@ class EcobeeRemote(RemoteEntity):
                 await self._device.turn_off(self._tid)
             elif cmd_id == remote.Commands.TOGGLE:
                 await self._toggle()
-            elif cmd_id == remote.Commands.SEND_CMD:
-                return await self._run((params or {}).get("command", ""))
+            elif cmd_id in (remote.Commands.SEND_CMD, remote.Commands.SEND_CMD_SEQUENCE):
+                params = params or {}
+                if cmd_id == remote.Commands.SEND_CMD:
+                    commands = [params.get("command", "")] * max(1, int(params.get("repeat", 1) or 1))
+                else:
+                    sequence = params.get("sequence", []) or []
+                    commands = sequence.split(",") if isinstance(sequence, str) else list(sequence)
+                delay = int(params.get("delay", 0) or 0) / 1000
+                for index, command in enumerate(commands):
+                    status = await self._run(str(command).strip())
+                    if status != StatusCodes.OK:
+                        return status
+                    if delay and index < len(commands) - 1:
+                        await asyncio.sleep(delay)
             else:
                 return StatusCodes.NOT_IMPLEMENTED
             return StatusCodes.OK
